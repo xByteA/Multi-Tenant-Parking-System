@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package parking.v1;
+
+service IdentityService {
+  rpc Register(RegisterRequest) returns (AuthResponse);
+  rpc Login(LoginRequest) returns (AuthResponse);
+  rpc GetUser(GetUserRequest) returns (User);
+  rpc FindUserByEmail(FindUserByEmailRequest) returns (User);
+}
+
+enum PlatformRole {
+  PLATFORM_ROLE_UNSPECIFIED = 0;
+  PLATFORM_ROLE_USER = 1;
+  PLATFORM_ROLE_ADMIN = 2;
+}
+
+message User {
+  string id = 1;
+  string full_name = 2;
+  string email = 3;
+  string phone = 4;
+  PlatformRole role = 5;
+}
+
+message RegisterRequest {
+  string full_name = 1;
+  string email = 2;
+  string phone = 3;
+  string password = 4;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthResponse {
+  User user = 1;
+  string token = 2;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message FindUserByEmailRequest {
+  string email = 1;
+}

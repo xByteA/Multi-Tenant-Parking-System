@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package parking.v1;
+
+service ParkingService {
+  rpc CreateLot(CreateLotRequest) returns (Lot);
+  rpc ListLots(ListLotsRequest) returns (ListLotsResponse);
+  rpc GetLot(GetLotRequest) returns (Lot);
+  rpc CreateZone(CreateZoneRequest) returns (Zone);
+  rpc ListZones(ListZonesRequest) returns (ListZonesResponse);
+  rpc CreateSlots(CreateSlotsRequest) returns (CreateSlotsResponse); // codes continue the zone sequence: A-01, A-02, ...
+  rpc ListSlots(ListSlotsRequest) returns (ListSlotsResponse);
+  rpc GetSlot(GetSlotRequest) returns (Slot);
+  rpc SetSlotEnabled(SetSlotEnabledRequest) returns (Slot);
+}
+
+enum LotStatus {
+  LOT_STATUS_UNSPECIFIED = 0;
+  LOT_STATUS_ACTIVE = 1;
+  LOT_STATUS_CLOSED = 2;
+}
+
+message Lot {
+  string id = 1;
+  string operator_id = 2;
+  string name_ar = 3;
+  string name_en = 4;
+  string address = 5;
+  string city = 6;
+  double latitude = 7;
+  double longitude = 8;
+  LotStatus status = 9;
+}
+
+message Zone {
+  string id = 1;
+  string operator_id = 2;
+  string lot_id = 3;
+  string code = 4;
+}
+
+message Slot {
+  string id = 1;
+  string operator_id = 2;
+  string lot_id = 3;
+  string zone_id = 4;
+  string code = 5;
+  bool enabled = 6;
+}
+
+message CreateLotRequest {
+  string operator_id = 1;
+  string name_ar = 2;
+  string name_en = 3;
+  string address = 4;
+  string city = 5;
+  double latitude = 6;
+  double longitude = 7;
+}
+
+message CreateZoneRequest {
+  string operator_id = 1;
+  string lot_id = 2;
+  string code = 3;
+}
+
+message CreateSlotsRequest {
+  string operator_id = 1;
+  string zone_id = 2;
+  int32 count = 3; // 1..200
+}
+
+message SetSlotEnabledRequest {
+  string operator_id = 1;
+  string slot_id = 2;
+  bool enabled = 3;
+}
+
+message ListSlotsRequest {
+  string operator_id = 1;
+  string lot_id = 2;
+}
+
+message GetSlotRequest {
+  string operator_id = 1;
+  string slot_id = 2;
+}
+
+message GetLotRequest {
+  string operator_id = 1;
+  string lot_id = 2;
+}
+
+message ListLotsRequest {
+  string operator_id = 1;
+}
+
+message ListZonesRequest {
+  string operator_id = 1;
+  string lot_id = 2;
+}
+
+message ListLotsResponse {
+  repeated Lot lots = 1;
+}
+
+message ListZonesResponse {
+  repeated Zone zones = 1;
+}
+
+message CreateSlotsResponse {
+  repeated Slot slots = 1;
+}
+
+message ListSlotsResponse {
+  repeated Slot slots = 1;
+}

@@ -1,0 +1,36 @@
+{
+  "name": "parking-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "proto-gen",
+    "libs/*",
+    "services/*",
+    "frontend"
+  ],
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "build": "npm run proto:generate && tsc --build tsconfig.json",
+    "proto:lint": "buf lint proto",
+    "proto:generate": "buf generate --template proto/buf.gen.yaml proto",
+    "proto:breaking": "buf breaking proto",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yaml,yml,proto}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yaml,yml,proto}\""
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.47.2",
+    "@types/node": "^22.10.2",
+    "@typescript-eslint/eslint-plugin": "^8.18.1",
+    "@typescript-eslint/parser": "^8.18.1",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "ts-proto": "^2.6.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

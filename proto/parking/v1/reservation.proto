@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package parking.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service ReservationService {
+  rpc Reserve(ReserveRequest) returns (Reservation);
+  rpc Release(ReleaseRequest) returns (Reservation);
+  rpc GetActiveReservation(GetActiveReservationRequest) returns (GetActiveReservationResponse);
+  rpc ListOccupiedSlots(ListOccupiedSlotsRequest) returns (ListOccupiedSlotsResponse);
+}
+
+message Reservation {
+  string id = 1;
+  string operator_id = 2;
+  string lot_id = 3;
+  string slot_id = 4;
+  string slot_code = 5;
+  string user_id = 6;
+  string vehicle_plate = 7;
+  google.protobuf.Timestamp reserved_at = 8;
+  google.protobuf.Timestamp expires_at = 9;
+  google.protobuf.Timestamp released_at = 10;
+}
+
+message ReserveRequest {
+  string operator_id = 1;
+  string user_id = 2;
+  string lot_id = 3;
+  string slot_id = 4;
+  string vehicle_plate = 5;
+}
+
+message ReleaseRequest {
+  string operator_id = 1;
+  string user_id = 2;
+  string reservation_id = 3;
+}
+
+message GetActiveReservationRequest {
+  string operator_id = 1;
+  string user_id = 2;
+}
+
+message GetActiveReservationResponse {
+  Reservation reservation = 1; // unset = none
+}
+
+message ListOccupiedSlotsRequest {
+  string operator_id = 1;
+  string lot_id = 2;
+}
+
+message OccupiedSlot {
+  string slot_id = 1;
+  string user_id = 2;
+}
+
+message ListOccupiedSlotsResponse {
+  repeated OccupiedSlot slots = 1;
+}

@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package parking.v1;
+
+service OperatorService {
+  rpc ListGovernorates(ListGovernoratesRequest) returns (ListGovernoratesResponse);
+  rpc CreateOperator(CreateOperatorRequest) returns (Operator); // also inserts the OWNER member, one DB transaction
+  rpc GetOperatorBySlug(GetOperatorBySlugRequest) returns (Operator);
+  rpc GetOperator(GetOperatorRequest) returns (Operator);
+  rpc ListOperators(ListOperatorsRequest) returns (ListOperatorsResponse); // optional governorate_code filter
+  rpc UpdateOperator(UpdateOperatorRequest) returns (Operator);
+  rpc SetOperatorStatus(SetOperatorStatusRequest) returns (Operator);
+  rpc GetMembership(GetMembershipRequest) returns (Membership); // NOT_FOUND if not a member
+  rpc AddMember(AddMemberRequest) returns (Membership);
+}
+
+enum OperatorStatus {
+  OPERATOR_STATUS_UNSPECIFIED = 0;
+  OPERATOR_STATUS_ACTIVE = 1;
+  OPERATOR_STATUS_SUSPENDED = 2;
+}
+
+enum MemberRole {
+  MEMBER_ROLE_UNSPECIFIED = 0;
+  MEMBER_ROLE_OWNER = 1;
+  MEMBER_ROLE_MANAGER = 2;
+}
+
+message Governorate {
+  string code = 1;
+  string name_en = 2;
+  string name_ar = 3;
+}
+
+message Operator {
+  string id = 1;
+  string slug = 2;
+  string name_ar = 3;
+  string name_en = 4;
+  string governorate_code = 5;
+  string contact_phone = 6;
+  string brand_color = 7;
+  string logo_url = 8;
+  string default_language = 9;
+  int32 max_reservation_minutes = 10; // 0 = no limit
+  OperatorStatus status = 11;
+}
+
+message Membership {
+  string operator_id = 1;
+  string user_id = 2;
+  MemberRole role = 3;
+}
+
+message CreateOperatorRequest {
+  string owner_user_id = 1;
+  string slug = 2;
+  string name_ar = 3;
+  string name_en = 4;
+  string governorate_code = 5;
+  string contact_phone = 6;
+}
+
+message UpdateOperatorRequest {
+  string operator_id = 1;
+  string name_ar = 2;
+  string name_en = 3;
+  string contact_phone = 4;
+  string brand_color = 5;
+  string logo_url = 6;
+  string default_language = 7;
+  int32 max_reservation_minutes = 8;
+}
+
+message SetOperatorStatusRequest {
+  string operator_id = 1;
+  OperatorStatus status = 2;
+}
+
+message GetMembershipRequest {
+  string operator_id = 1;
+  string user_id = 2;
+}
+
+message AddMemberRequest {
+  string operator_id = 1;
+  string user_id = 2;
+  MemberRole role = 3;
+}
+
+message GetOperatorRequest {
+  string operator_id = 1;
+}
+
+message GetOperatorBySlugRequest {
+  string slug = 1;
+}
+
+message ListOperatorsRequest {
+  string governorate_code = 1;
+}
+
+message ListOperatorsResponse {
+  repeated Operator operators = 1;
+}
+
+message ListGovernoratesRequest {}
+
+message ListGovernoratesResponse {
+  repeated Governorate governorates = 1;
+}

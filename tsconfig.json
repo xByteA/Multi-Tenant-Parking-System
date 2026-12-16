@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "proto-gen" },
+    { "path": "libs/config" },
+    { "path": "libs/logger" },
+    { "path": "libs/grpc-kit" },
+    { "path": "services/identity" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@parking/grpc-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@grpc/reflection": "^1.0.4",
+    "@grpc/proto-loader": "^0.7.15",
+    "grpc-health-check": "^2.0.2",
+    "nice-grpc": "^2.1.10"
+  }
+}
