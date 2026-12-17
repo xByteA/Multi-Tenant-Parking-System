@@ -10,6 +10,7 @@ import {
   NotFoundError,
   UnauthorizedError,
   ValidationError,
+  UnavailableError,
 } from "./app-error.js";
 
 export function appErrorToGrpcStatus(error: AppError): GrpcStatus {
@@ -29,6 +30,9 @@ export function appErrorToGrpcStatus(error: AppError): GrpcStatus {
     return error.kind === "unique"
       ? GrpcStatus.ALREADY_EXISTS
       : GrpcStatus.FAILED_PRECONDITION;
+  }
+  if (error instanceof UnavailableError) {
+    return GrpcStatus.UNAVAILABLE;
   }
   return GrpcStatus.INTERNAL;
 }

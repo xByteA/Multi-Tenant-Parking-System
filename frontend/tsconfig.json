@@ -2,6 +2,12 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "outDir": "dist"
-  }
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    "outDir": "dist/types",
+    "emitDeclarationOnly": true
+  },
+  "include": ["src", "vite.config.ts"]
 }

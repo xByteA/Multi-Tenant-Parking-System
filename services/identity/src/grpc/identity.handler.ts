@@ -23,7 +23,10 @@ import type { User } from "../domain/user.types.js";
 const registerSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   email: z.string().trim().email(),
-  phone: z.string().regex(/^\+20[0-9]{10}$/),
+  phone: z.union([
+    z.literal(""),
+    z.string().regex(/^\+20[0-9]{10}$/),
+  ]),
   password: z.string().min(8).max(72),
 });
 

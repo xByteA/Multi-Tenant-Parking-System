@@ -7,5 +7,6 @@ coverage/
 proto-gen/src/generated/
 *.tsbuildinfo
 scripts/keys/
+scripts/.dev/
 *.key
 *.pub

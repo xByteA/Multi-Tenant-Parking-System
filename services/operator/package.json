@@ -1,0 +1,28 @@
+{
+  "name": "@parking/operator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --build",
+    "lint": "eslint src --max-warnings=0",
+    "test": "vitest run src",
+    "test:integration": "vitest run src/**/*.integration.test.ts",
+    "migrate:up": "node scripts/migrate.cjs up",
+    "migrate:down": "node scripts/migrate.cjs down"
+  },
+  "dependencies": {
+    "@parking/config": "*",
+    "@parking/grpc-kit": "*",
+    "@parking/logger": "*",
+    "@parking/proto-gen": "*",
+    "@grpc/grpc-js": "^1.12.5",
+    "nice-grpc-common": "^2.0.2",
+    "node-pg-migrate": "^7.9.1",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10"
+  }
+}

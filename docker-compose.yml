@@ -1,0 +1,190 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Set IDENTITY_DB_PASSWORD in .env}
+      OPERATOR_DB_PASSWORD: ${OPERATOR_DB_PASSWORD:?Set OPERATOR_DB_PASSWORD in .env}
+      PARKING_DB_PASSWORD: ${PARKING_DB_PASSWORD:?Set PARKING_DB_PASSWORD in .env}
+      RESERVATION_DB_PASSWORD: ${RESERVATION_DB_PASSWORD:?Set RESERVATION_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - internal
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/migrate/Dockerfile
+    environment:
+      IDENTITY_DATABASE_URL: postgresql://identity:${IDENTITY_DB_PASSWORD:?Set IDENTITY_DB_PASSWORD in .env}@db:5432/identity
+      OPERATOR_DATABASE_URL: postgresql://operator:${OPERATOR_DB_PASSWORD:?Set OPERATOR_DB_PASSWORD in .env}@db:5432/operator
+      PARKING_DATABASE_URL: postgresql://parking:${PARKING_DB_PASSWORD:?Set PARKING_DB_PASSWORD in .env}@db:5432/parking
+      RESERVATION_DATABASE_URL: postgresql://reservation:${RESERVATION_DB_PASSWORD:?Set RESERVATION_DB_PASSWORD in .env}@db:5432/reservation
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
+  identity:
+    build:
+      context: .
+      dockerfile: services/identity/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      SERVICE_NAME: identity
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      GRPC_PORT: ${GRPC_PORT:-50051}
+      DATABASE_URL: postgresql://identity:${IDENTITY_DB_PASSWORD:?Set IDENTITY_DB_PASSWORD in .env}@db:5432/identity
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Set JWT_PRIVATE_KEY in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - internal
+
+  operator:
+    build:
+      context: .
+      dockerfile: services/operator/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      SERVICE_NAME: operator
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      GRPC_PORT: ${GRPC_PORT:-50051}
+      DATABASE_URL: postgresql://operator:${OPERATOR_DB_PASSWORD:?Set OPERATOR_DB_PASSWORD in .env}@db:5432/operator
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - internal
+
+  parking:
+    build:
+      context: .
+      dockerfile: services/parking/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      SERVICE_NAME: parking
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      GRPC_PORT: ${GRPC_PORT:-50051}
+      DATABASE_URL: postgresql://parking:${PARKING_DB_PASSWORD:?Set PARKING_DB_PASSWORD in .env}@db:5432/parking
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - internal
+
+  reservation:
+    build:
+      context: .
+      dockerfile: services/reservation/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      SERVICE_NAME: reservation
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      GRPC_PORT: ${GRPC_PORT:-50051}
+      DATABASE_URL: postgresql://reservation:${RESERVATION_DB_PASSWORD:?Set RESERVATION_DB_PASSWORD in .env}@db:5432/reservation
+      PARKING_ADDR: ${PARKING_ADDR:-parking:50051}
+      OPERATOR_ADDR: ${OPERATOR_ADDR:-operator:50051}
+      EXPIRY_JOB_INTERVAL_SECONDS: ${EXPIRY_JOB_INTERVAL_SECONDS:-60}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      parking:
+        condition: service_healthy
+      operator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=localhost:50051"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - internal
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      SERVICE_NAME: gateway
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: ${PORT:-3000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?Set JWT_PUBLIC_KEY in .env}
+      IDENTITY_ADDR: ${IDENTITY_ADDR:-identity:50051}
+      OPERATOR_ADDR: ${OPERATOR_ADDR:-operator:50051}
+      PARKING_ADDR: ${PARKING_ADDR:-parking:50051}
+      RESERVATION_ADDR: ${RESERVATION_ADDR:-reservation:50051}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      identity:
+        condition: service_healthy
+      operator:
+        condition: service_healthy
+      parking:
+        condition: service_healthy
+      reservation:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - edge
+      - internal
+
+volumes:
+  pgdata:
+
+networks:
+  edge:
+  internal:
+    internal: true

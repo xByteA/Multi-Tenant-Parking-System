@@ -16,7 +16,7 @@ if (!databaseUrl) {
 const cli = require.resolve("node-pg-migrate/bin/node-pg-migrate");
 const result = spawnSync(
   process.execPath,
-  [cli, action, "-m", path.join(__dirname, "..", "migrations"), "-d", databaseUrl],
+  [cli, action, "-m", path.join(__dirname, "..", "migrations"), "-d", "DATABASE_URL"],
   { stdio: "inherit", cwd: path.join(__dirname, "..") },
 );
 

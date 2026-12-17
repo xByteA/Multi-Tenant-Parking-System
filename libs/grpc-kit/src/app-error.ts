@@ -48,3 +48,12 @@ export class ConflictError extends AppError {
     this.kind = kind;
   }
 }
+
+export class UnavailableError extends AppError {
+  public constructor(
+    code: string = "DEPENDENCY_UNAVAILABLE",
+    message: string = "Dependency unavailable",
+  ) {
+    super(503, code, message);
+  }
+}

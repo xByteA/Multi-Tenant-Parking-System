@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garage Location Picker — SmartPark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E40AF',
+        'light-available': '#15803D',
+        'light-on-available': '#FFFFFF',
+        'light-available-container': '#DCFCE7',
+        'light-on-available-container': '#166534',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    #map-pin { cursor: grab; }
+    #map-pin:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">local_parking</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface">SmartPark</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Garage Location Picker · Level 1 North Lot</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Step 2 of 5 · Location</span>
+        <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md">Back to Details</button>
+        <button id="save-loc-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">Save &amp; Continue to Layout →</button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto grid grid-cols-[7fr_3fr] gap-gutter-lg items-start">
+
+      <!-- Left: Google Maps-Inspired Interactive Map Canvas -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <!-- Address Search Bar -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-light-on-surface-variant text-title-md">search</span>
+            <input id="address-search" type="text" value="14 Tahrir Street, Downtown Cairo, Egypt" placeholder="Search street address, landmark, or coordinates..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+          <button id="search-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Search</button>
+        </div>
+
+        <!-- Interactive Map Surface -->
+        <div id="geo-map" class="relative w-full h-[600px] rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low select-none">
+          <!-- Vector Street Grid Inspired by Google Maps -->
+          <svg id="geo-svg" viewBox="0 0 900 600" class="w-full h-full">
+            <rect width="900" height="600" fill="#EEF2F6"></rect>
+            <!-- City Blocks -->
+            <rect x="40" y="40" width="180" height="120" rx="6" fill="#E2E8F0"></rect>
+            <rect x="260" y="40" width="220" height="120" rx="6" fill="#E2E8F0"></rect>
+            <rect x="520" y="40" width="160" height="120" rx="6" fill="#E2E8F0"></rect>
+            <rect x="720" y="40" width="140" height="120" rx="6" fill="#DCFCE7"></rect>
+            <rect x="40" y="200" width="180" height="160" rx="6" fill="#E2E8F0"></rect>
+            <rect x="260" y="200" width="220" height="160" rx="6" fill="#E2E8F0"></rect>
+            <rect x="520" y="200" width="160" height="160" rx="6" fill="#E2E8F0"></rect>
+            <rect x="720" y="200" width="140" height="160" rx="6" fill="#E2E8F0"></rect>
+            <rect x="40" y="400" width="180" height="150" rx="6" fill="#E2E8F0"></rect>
+            <rect x="260" y="400" width="220" height="150" rx="6" fill="#E2E8F0"></rect>
+            <rect x="520" y="400" width="340" height="150" rx="6" fill="#E2E8F0"></rect>
+            <!-- Major Roads -->
+            <line x1="0" y1="180" x2="900" y2="180" stroke="#FFFFFF" stroke-width="16"></line>
+            <line x1="0" y1="380" x2="900" y2="380" stroke="#FFFFFF" stroke-width="14"></line>
+            <line x1="240" y1="0" x2="240" y2="600" stroke="#FFFFFF" stroke-width="16"></line>
+            <line x1="500" y1="0" x2="500" y2="600" stroke="#FFFFFF" stroke-width="14"></line>
+            <line x1="700" y1="0" x2="700" y2="600" stroke="#FFFFFF" stroke-width="12"></line>
+            <!-- Road Labels -->
+            <text x="360" y="184" fill="#475569" font-family="Inter, sans-serif" font-size="11" font-weight="600">Tahrir Street</text>
+            <text x="360" y="384" fill="#475569" font-family="Inter, sans-serif" font-size="11" font-weight="600">Qasr El-Nil Street</text>
+            <text x="244" y="290" fill="#475569" font-family="Inter, sans-serif" font-size="11" font-weight="600" transform="rotate(-90 244 290)">Talaat Harb Street</text>
+            <!-- Nile River Accent on Left -->
+            <path d="M 0,0 L 28,0 L 22,600 L 0,600 Z" fill="#BFDBFE"></path>
+          </svg>
+
+          <!-- Draggable Map Pin -->
+          <div id="map-pin" class="absolute flex flex-col items-center" style="left: 440px; top: 250px; transform: translate(-50%, -100%);">
+            <div class="px-gutter-sm py-gutter-xs rounded bg-light-on-surface text-light-surface-container-lowest font-label text-label-sm shadow-md whitespace-nowrap">
+              Level 1 · North Lot
+            </div>
+            <span class="material-symbols-outlined text-light-error text-[40px]" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div class="absolute right-4 bottom-4 flex flex-col gap-gutter-xs">
+            <button id="loc-zoom-in" type="button" aria-label="Zoom in" class="w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-sm flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">add</span>
+            </button>
+            <button id="loc-zoom-out" type="button" aria-label="Zoom out" class="w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-sm flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">remove</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="font-body text-body-sm text-light-on-surface-variant">Click anywhere on the map or drag the red pin to set the exact garage entrance coordinates.</p>
+      </section>
+
+      <!-- Right: Coordinates & Address Confirmation -->
+      <aside class="flex flex-col gap-gutter-md">
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Selected Garage Location</h1>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Assigned Garage</label>
+            <input type="text" readonly value="Level 1 · North Lot (Cairo Central)" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="confirmed-address" class="font-label text-label-sm text-light-on-surface-variant">Street Address</label>
+            <input id="confirmed-address" type="text" value="14 Tahrir Street, Downtown Cairo" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface">
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="lat-input" class="font-label text-label-sm text-light-on-surface-variant">Latitude</label>
+              <input id="lat-input" type="text" value="30.044400" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm tabular-nums">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="lng-input" class="font-label text-label-sm text-light-on-surface-variant">Longitude</label>
+              <input id="lng-input" type="text" value="31.235700" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm tabular-nums">
+            </div>
+          </div>
+
+          <div id="loc-saved-banner" hidden class="rounded bg-light-available-container text-light-on-available-container p-gutter-sm font-label text-label-sm">
+            Coordinates saved to Level 1 · North Lot.
+          </div>
+
+          <button id="confirm-pin-btn" type="button" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">
+            Confirm Pin &amp; Save Coordinates
+          </button>
+        </article>
+      </aside>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const mapEl = document.getElementById('geo-map');
+      const pin = document.getElementById('map-pin');
+      const latInput = document.getElementById('lat-input');
+      const lngInput = document.getElementById('lng-input');
+      const svgEl = document.getElementById('geo-svg');
+      let zoom = 1;
+
+      function updateCoords(px, py) {
+        const lat = (30.055 - (py / 600) * 0.025).toFixed(6);
+        const lng = (31.225 + (px / 900) * 0.025).toFixed(6);
+        latInput.value = lat;
+        lngInput.value = lng;
+      }
+
+      mapEl.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = mapEl.getBoundingClientRect();
+        const x = Math.max(24, Math.min(rect.width - 24, e.clientX - rect.left));
+        const y = Math.max(48, Math.min(rect.height - 16, e.clientY - rect.top));
+        pin.style.left = `${x}px`;
+        pin.style.top = `${y}px`;
+        updateCoords(x, y);
+      });
+
+      document.getElementById('loc-zoom-in').addEventListener('click', () => {
+        zoom = Math.min(1.5, zoom + 0.15);
+        svgEl.style.transform = `scale(${zoom})`;
+      });
+      document.getElementById('loc-zoom-out').addEventListener('click', () => {
+        zoom = Math.max(0.85, zoom - 0.15);
+        svgEl.style.transform = `scale(${zoom})`;
+      });
+
+      document.getElementById('confirm-pin-btn').addEventListener('click', () => {
+        document.getElementById('loc-saved-banner').hidden = false;
+      });
+      document.getElementById('save-loc-btn').addEventListener('click', () => {
+        document.getElementById('loc-saved-banner').hidden = false;
+      });
+    })();
+  </script>
+
+
+</body></html>

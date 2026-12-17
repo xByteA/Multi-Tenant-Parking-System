@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operator &amp; Platform Settings — SmartPark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E40AF',
+        'light-available': '#15803D',
+        'light-on-available': '#FFFFFF',
+        'light-available-container': '#DCFCE7',
+        'light-on-available-container': '#166534',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Unified Enterprise SaaS Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">local_parking</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">SmartPark</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cairo Central Parking</span>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-gutter-md" aria-label="Primary navigation">
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Dashboard</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Live Map</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Garages</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Pricing</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Operations</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Analytics</a>
+          <a href="#" class="font-label text-label-md text-light-primary border-b-2 border-light-primary py-gutter-xs" data-design-text-token="label-md">Settings</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <!-- Role Preview Switcher to demonstrate Owner vs Manager permissions -->
+        <div class="flex items-center gap-gutter-xs rounded bg-light-surface-container-low p-gutter-xs">
+          <button id="role-owner-btn" type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">OWNER</button>
+          <button id="role-manager-btn" type="button" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm">MANAGER</button>
+        </div>
+        <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Alex Rivera</span>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <!-- Sub-navigation Tabs -->
+      <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+        <div class="flex items-center gap-gutter-md" role="tablist" aria-label="Console sections">
+          <button type="button" id="tab-lots" class="console-tab font-label text-label-md text-light-primary border-b-2 border-light-primary py-gutter-xs">Lots &amp; Slots</button>
+          <button type="button" id="tab-settings" class="console-tab font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs">Settings &amp; Members (Owner)</button>
+          <button type="button" id="tab-new-op" class="console-tab font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs">New Operator</button>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">EN</span>
+      </div>
+
+      <!-- Overview Counters per Lot -->
+      <section class="grid grid-cols-4 gap-gutter-md">
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Capacity</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">56 Slots</span>
+        </article>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-available-container" data-design-text-token="label-sm">Available Now</span>
+          <span class="font-headline text-headline-lg text-light-on-available-container tabular-nums" data-design-text-token="headline-lg">18 Free</span>
+        </article>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">Occupied</span>
+          <span class="font-headline text-headline-lg text-light-on-error-container tabular-nums" data-design-text-token="headline-lg">25 Occupied</span>
+        </article>
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Disabled / Maintenance</span>
+          <span class="font-headline text-headline-lg text-light-on-surface-variant tabular-nums" data-design-text-token="headline-lg">1 Disabled</span>
+        </article>
+      </section>
+
+      <!-- Panel 1: Lots, Zones & Slots (Accessible to OWNER and MANAGER) -->
+      <section id="panel-lots" class="grid grid-cols-[1fr_2fr] gap-gutter-lg items-start">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Create Lot -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Create Lot</h2>
+            <input type="text" placeholder="Lot Name e.g. South Gate" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+            <input type="text" placeholder="Lot Code e.g. SOUTH-01" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+            <input type="text" placeholder="Address &amp; City" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+            <button type="button" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Add lot</button>
+          </article>
+
+          <!-- Create Zone & Add Slots (1..200) -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Add Zone &amp; Batch Slots</h2>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <input type="text" placeholder="Zone code (e.g. C)" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+              <input type="number" min="1" max="200" value="10" placeholder="Count (1-200)" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm tabular-nums">
+            </div>
+            <button type="button" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Generate slots (C-01..C-10)</button>
+          </article>
+        </div>
+
+        <!-- Enable / Disable Slots Table -->
+        <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Level 1 · North Lot — Slot Catalog</h2>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Zone A &amp; B</span>
+          </header>
+
+          <div class="grid grid-cols-5 gap-gutter-sm">
+            <div class="rounded border border-light-outline-variant p-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md tabular-nums">A-01</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Occupied</span>
+            </div>
+            <div class="rounded border border-light-outline-variant p-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md tabular-nums">A-02</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-available-container text-light-on-available-container font-label text-label-sm">Enabled</span>
+            </div>
+            <div class="rounded border border-light-outline-variant p-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md tabular-nums">A-03</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-available-container text-light-on-available-container font-label text-label-sm">Enabled</span>
+            </div>
+            <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">A-10</span>
+              <button type="button" class="px-gutter-xs py-0.5 rounded bg-light-surface-container text-light-on-surface font-label text-label-sm">Disabled</button>
+            </div>
+            <div class="rounded border border-light-outline-variant p-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md tabular-nums">B-04</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Active</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Panel 2: Settings & Members (OWNER ONLY — hidden/locked for MANAGER) -->
+      <section id="panel-settings" hidden class="flex flex-col gap-gutter-md">
+        <div id="manager-lock-banner" hidden class="rounded-md bg-light-error-container border border-light-error p-gutter-md flex items-center gap-gutter-sm text-light-on-error-container">
+          <span class="material-symbols-outlined text-title-md">lock</span>
+          <span class="font-body text-body-md" data-design-text-token="body-md">Permission denied (403): Only the Operator OWNER can edit branding settings or add team members.</span>
+        </div>
+
+        <div id="owner-only-content" class="grid grid-cols-2 gap-gutter-lg items-start">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Operator Branding &amp; Rules</h2>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Operator Name</label>
+                <input type="text" value="Cairo Central Parking" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label class="font-label text-label-sm text-light-on-surface-variant">District / Subtitle</label>
+                <input type="text" value="Downtown Tahrir District" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Brand color</label>
+                <input type="text" value="#2563EB" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Max reservation (min, 0 = none)</label>
+                <input type="number" value="120" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm tabular-nums">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Logo URL</label>
+                <input type="url" value="https://cdn.smartpark.eg/cairo-central.svg" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Default language</label>
+                <select class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+                  <option value="en" selected>English (LTR)</option>
+                  <option value="ar">Arabic (RTL)</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="self-start px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Save settings</button>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Team Members</h2>
+            <div class="flex items-center gap-gutter-sm">
+              <input type="email" placeholder="member@cairo-park.eg" class="flex-1 rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+              <select class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+                <option value="MANAGER">MANAGER</option>
+                <option value="OWNER">OWNER</option>
+              </select>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">Add member</button>
+            </div>
+            <div class="flex flex-col divide-y divide-light-outline-variant border-t border-light-outline-variant pt-gutter-sm">
+              <div class="flex items-center justify-between py-gutter-xs">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface">Alex Rivera</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">alex.rivera@cairo-park.eg</span>
+                </div>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">OWNER</span>
+              </div>
+              <div class="flex items-center justify-between py-gutter-xs">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface">Sara Hassan</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">sara.hassan@cairo-park.eg</span>
+                </div>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-label text-label-sm">MANAGER</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Panel 3: Create New Operator -->
+      <section id="panel-new-op" hidden>
+        <article class="max-w-xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Create Parking Operator</h2>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <input type="text" placeholder="URL slug (e.g. nasr-city-garage)" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+            <select class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+              <option>EG-C · Cairo</option>
+              <option>EG-GZ · Giza</option>
+              <option>EG-ALX · Alexandria</option>
+            </select>
+            <input type="text" placeholder="Operator Name" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+            <input type="text" placeholder="Support Phone (+20...)" class="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm">
+          </div>
+          <button type="button" class="self-start px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Create operator</button>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const panels = {
+        lots: document.getElementById('panel-lots'),
+        settings: document.getElementById('panel-settings'),
+        newOp: document.getElementById('panel-new-op')
+      };
+      const tabs = {
+        lots: document.getElementById('tab-lots'),
+        settings: document.getElementById('tab-settings'),
+        newOp: document.getElementById('tab-new-op')
+      };
+      let currentRole = 'OWNER';
+
+      function showPanel(key) {
+        Object.keys(panels).forEach(k => {
+          panels[k].hidden = k !== key;
+          tabs[k].className = k === key
+            ? 'console-tab font-label text-label-md text-light-primary border-b-2 border-light-primary py-gutter-xs'
+            : 'console-tab font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs';
+        });
+      }
+
+      tabs.lots.addEventListener('click', () => showPanel('lots'));
+      tabs.settings.addEventListener('click', () => showPanel('settings'));
+      tabs.newOp.addEventListener('click', () => showPanel('newOp'));
+
+      const ownerBtn = document.getElementById('role-owner-btn');
+      const mgrBtn = document.getElementById('role-manager-btn');
+      const lockBanner = document.getElementById('manager-lock-banner');
+      const ownerContent = document.getElementById('owner-only-content');
+
+      function setRole(role) {
+        currentRole = role;
+        ownerBtn.className = role === 'OWNER' ? 'px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm' : 'px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm';
+        mgrBtn.className = role === 'MANAGER' ? 'px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm' : 'px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm';
+        lockBanner.hidden = role === 'OWNER';
+        ownerContent.classList.toggle('opacity-40', role === 'MANAGER');
+        ownerContent.classList.toggle('pointer-events-none', role === 'MANAGER');
+      }
+      ownerBtn.addEventListener('click', () => setRole('OWNER'));
+      mgrBtn.addEventListener('click', () => setRole('MANAGER'));
+    })();
+  </script>
+
+
+</body></html>

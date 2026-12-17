@@ -1,0 +1,881 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Parking Map — SmartPark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E40AF',
+        'light-available': '#15803D',
+        'light-on-available': '#FFFFFF',
+        'light-available-container': '#DCFCE7',
+        'light-on-available-container': '#166534',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .iso-slot { cursor: pointer; transition: transform 150ms ease-out; }
+    .iso-slot:hover { transform: translateY(-5px); }
+    .iso-slot.is-raised { transform: translateY(-6px); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Unified Enterprise SaaS Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">local_parking</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">SmartPark</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cairo Central Parking</span>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-gutter-md" aria-label="Primary navigation">
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Dashboard</a>
+          <a href="#" class="font-label text-label-md text-light-primary border-b-2 border-light-primary py-gutter-xs" data-design-text-token="label-md">Live Map</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Garages</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Pricing</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Operations</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Analytics</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Settings</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">EN</span>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">AR</div>
+          <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Alex Rivera</span>
+        </div>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Log out</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Asymmetric Workspace: ~70% Isometric Map / ~30% Sidebar -->
+    <main class="flex-1 p-gutter-lg grid grid-cols-[7fr_3fr] gap-gutter-lg items-start max-w-[1440px] w-full mx-auto">
+
+      <!-- Left: 3D Isometric Parking Lot Canvas -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Level 1 · North Lot</h1>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Zones A &amp; B</span>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+              14 Tahrir St, Downtown Cairo · 30.0444° N, 31.2357° E
+            </span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs rounded bg-light-surface-container-low p-gutter-xs">
+              <button id="view-iso-btn" type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">3D Map</button>
+              <button id="view-grid-btn" type="button" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm">Grid</button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="zoom-out-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Zoom out" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md">remove</span>
+              </button>
+              <button id="zoom-reset-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reset view" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md">center_focus_strong</span>
+              </button>
+              <button id="zoom-in-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Zoom in" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map Filter & Garage Selector Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm rounded-md bg-light-surface-container-low p-gutter-sm border border-light-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <select aria-label="Select garage" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface">
+              <option>North Lot · Level 1</option>
+              <option>East Annex · Level 2</option>
+              <option>Roof Deck · VIP</option>
+            </select>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-body-md text-light-on-surface-variant absolute left-2.5" aria-hidden="true">search</span>
+              <input type="text" placeholder="Search slot (e.g. A-03)" class="pl-8 pr-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface w-44">
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">All (20)</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Available (8)</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Occupied (11)</button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">Disabled (1)</button>
+          </div>
+        </div>
+
+        <!-- Isometric Map Viewport -->
+        <div id="iso-viewport" class="relative w-full overflow-hidden rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center min-h-[640px]">
+          <svg id="parking-iso-svg" viewBox="75 85 840 450" class="w-full h-auto select-none transition-transform duration-state-change ease-state-change" role="img" aria-label="Isometric 3D Parking Lot Map with Zone A and Zone B"></svg>
+        </div>
+
+        <!-- Slot Grid View (SPEC §13 toggleable grid) -->
+        <div id="grid-viewport" hidden class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-lg min-h-[640px] flex flex-col justify-center gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant">Zone A</span>
+            <div id="grid-zone-a" class="grid grid-cols-5 gap-gutter-sm"></div>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant">Zone B</span>
+            <div id="grid-zone-b" class="grid grid-cols-5 gap-gutter-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Sidebar Controls -->
+      <aside class="flex flex-col gap-gutter-md">
+
+        <!-- Counters Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Lot Availability</h2>
+            <span id="counter-total" class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">20 Total</span>
+          </header>
+
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="rounded bg-light-available-container p-gutter-sm flex flex-col gap-gutter-xs">
+              <span id="counter-free" class="font-label text-label-lg text-light-on-available-container tabular-nums truncate" data-design-text-token="label-lg">8 Free</span>
+              <span class="font-label text-label-sm text-light-on-available-container" data-design-text-token="label-sm">Open</span>
+            </div>
+            <div class="rounded bg-light-error-container p-gutter-sm flex flex-col gap-gutter-xs">
+              <span id="counter-occupied" class="font-label text-label-lg text-light-on-error-container tabular-nums truncate" data-design-text-token="label-lg">11 Occupied</span>
+              <span class="font-label text-label-sm text-light-on-error-container" data-design-text-token="label-sm">In use</span>
+            </div>
+            <div class="rounded bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+              <span id="counter-disabled" class="font-label text-label-lg text-light-on-surface-variant tabular-nums truncate" data-design-text-token="label-lg">1 Disabled</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Closed</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full h-2.5 rounded-full bg-light-available-container overflow-hidden flex">
+              <div id="occupancy-bar" class="h-full bg-light-error rounded-full transition-transform duration-state-change" style="width: 55%;"></div>
+            </div>
+            <span id="occupancy-label" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">55% occupied · 1 disabled</span>
+          </div>
+        </article>
+
+        <!-- My Reservation Card -->
+        <article id="my-reservation-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">My reservation</span>
+              <h2 id="my-res-slot" class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">Slot B-04</h2>
+            </div>
+            <span data-component-id="badge-yours" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Your slot</span>
+            </span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-xs text-light-on-surface-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-lg">schedule</span>
+              <p id="my-res-time" class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">08:45 AM – 10:45 AM (Africa/Cairo)</p>
+            </div>
+            <span id="my-res-plate" class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">Plate: ABC-4821</span>
+          </div>
+
+          <footer>
+            <button id="release-btn" data-component-id="button-release" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-error bg-light-surface-container-lowest text-light-error font-label text-label-lg hover:bg-light-error-container transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Release</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Selected Slot Card -->
+        <article id="selected-slot-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Selected slot</span>
+              <h2 id="selected-slot-title" class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">Slot A-03 · Available</h2>
+            </div>
+            <span id="selected-slot-badge" data-component-id="badge-available" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-available-container text-light-on-available-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Available</span>
+            </span>
+          </header>
+
+          <p id="selected-slot-desc" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Zone A · Near main entrance. Ready for immediate reservation.</p>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="plate-input" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Vehicle plate (optional)</label>
+            <input id="plate-input" type="text" maxlength="20" placeholder="e.g. ABC-4821" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface">
+          </div>
+
+          <footer>
+            <button id="reserve-btn" data-component-id="button-available" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-available text-light-on-available font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Reserve</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Legend Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Legend</h2>
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-block w-3.5 h-3.5 rounded-sm bg-light-available"></span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Available</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-block w-3.5 h-3.5 rounded-sm bg-light-error"></span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Occupied</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-block w-3.5 h-3.5 rounded-sm bg-light-primary"></span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Your slot</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-block w-3.5 h-3.5 rounded-sm bg-light-surface-container-high"></span>
+              <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Disabled</span>
+            </div>
+          </div>
+        </article>
+
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const carPalettes = [
+        { top: '#E2E8F0', left: '#94A3B8', right: '#CBD5E1', roof: '#F8FAFC' }, // Silver
+        { top: '#475569', left: '#1E293B', right: '#334155', roof: '#64748B' }, // Charcoal
+        { top: '#F8FAFC', left: '#CBD5E1', right: '#E2E8F0', roof: '#FFFFFF' }, // White
+        { top: '#F59E0B', left: '#B45309', right: '#D97706', roof: '#FBBF24' }, // Amber
+        { top: '#0D9488', left: '#115E59', right: '#0F766E', roof: '#14B8A6' }, // Teal
+        { top: '#6366F1', left: '#3730A3', right: '#4F46E5', roof: '#818CF8' }, // Indigo
+        { top: '#E11D48', left: '#9F1239', right: '#BE123C', roof: '#FB7185' }  // Crimson
+      ];
+      const userCarPalette = { top: '#2563EB', left: '#1E40AF', right: '#1D4ED8', roof: '#60A5FA' };
+
+      // 20 slots: 8 Free, 12 Occupied (including user's slot B-04)
+      const slots = [
+        // Zone A (row 0, 10 slots: 4 free, 6 occupied)
+        { id: 'A-01', zone: 'A', idx: 0, status: 'occupied', car: carPalettes[0] },
+        { id: 'A-02', zone: 'A', idx: 1, status: 'free' },
+        { id: 'A-03', zone: 'A', idx: 2, status: 'free', hovered: true },
+        { id: 'A-04', zone: 'A', idx: 3, status: 'occupied', car: carPalettes[1] },
+        { id: 'A-05', zone: 'A', idx: 4, status: 'occupied', car: carPalettes[2] },
+        { id: 'A-06', zone: 'A', idx: 5, status: 'free' },
+        { id: 'A-07', zone: 'A', idx: 6, status: 'occupied', car: carPalettes[3] },
+        { id: 'A-08', zone: 'A', idx: 7, status: 'occupied', car: carPalettes[4] },
+        { id: 'A-09', zone: 'A', idx: 8, status: 'free' },
+        { id: 'A-10', zone: 'A', idx: 9, status: 'occupied', car: carPalettes[5] },
+
+        // Zone B (row 1, 10 slots: 4 free, 6 occupied including B-04 user slot)
+        { id: 'B-01', zone: 'B', idx: 0, status: 'free' },
+        { id: 'B-02', zone: 'B', idx: 1, status: 'occupied', car: carPalettes[6] },
+        { id: 'B-03', zone: 'B', idx: 2, status: 'occupied', car: carPalettes[0] },
+        { id: 'B-04', zone: 'B', idx: 3, status: 'yours', car: userCarPalette },
+        { id: 'B-05', zone: 'B', idx: 4, status: 'free' },
+        { id: 'B-06', zone: 'B', idx: 5, status: 'occupied', car: carPalettes[2] },
+        { id: 'B-07', zone: 'B', idx: 6, status: 'occupied', car: carPalettes[1] },
+        { id: 'B-08', zone: 'B', idx: 7, status: 'free' },
+        { id: 'B-09', zone: 'B', idx: 8, status: 'occupied', car: carPalettes[3] },
+        { id: 'B-10', zone: 'B', idx: 9, status: 'free' }
+      ];
+
+      let selectedSlotId = 'A-03';
+      let zoomScale = 1;
+
+      // Isometric projection (45° top-down angle)
+      const originX = 490;
+      const originY = 125;
+      const cosA = 0.866;
+      const sinA = 0.44;
+      function iso(x, y, z = 0) {
+        return {
+          x: originX + (x - y) * cosA,
+          y: originY + (x + y) * sinA - z
+        };
+      }
+
+      function poly(pts) {
+        return pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      }
+
+      function drawCar(cx, cy, palette, facingSign) {
+        // Sculpted isometric 3D sedan centered at (cx, cy)
+        const dir = facingSign; // +1 = facing +y (Zone A), -1 = facing -y (Zone B)
+        const w = 12.5;
+        const l = 24;
+        const yAt = (t) => cy + (t * 2 - 1) * l * dir;
+        const p = (lx, ly, lz) => iso(cx + lx, ly, lz);
+
+        // 1. Soft ground shadow
+        const sPts = [
+          p(-w - 1, yAt(0.05), 0.8),
+          p(w + 2.5, yAt(0.05), 0.8),
+          p(w + 2.5, yAt(0.95), 0.8),
+          p(-w - 1, yAt(0.95), 0.8)
+        ];
+        let out = `<polygon points="${poly(sPts)}" fill="rgba(15,23,42,0.24)" />`;
+
+        // 2. Visible wheels on +x side
+        [0.22, 0.78].forEach((wt) => {
+          const wy0 = yAt(wt - 0.08);
+          const wy1 = yAt(wt + 0.08);
+          const wPts = [p(w - 0.5, wy0, 0.8), p(w + 0.8, wy0, 0.8), p(w + 0.8, wy1, 0.8), p(w - 0.5, wy1, 0.8)];
+          const wSide = [p(w + 0.5, wy0, 0.8), p(w + 0.5, wy1, 0.8), p(w + 0.5, wy1, 4.5), p(w + 0.5, wy0, 4.5)];
+          out += `<polygon points="${poly(wPts)}" fill="#0F172A" />`;
+          out += `<polygon points="${poly(wSide)}" fill="#1E293B" />`;
+        });
+
+        // 3. Lower body heights (sloped hood at t=1, higher beltline at t=0.2..0.8, trunk at t=0)
+        const hBase = 2;
+        const hTrunk = 7.2;
+        const hBelt = 8.2;
+        const hHood = 6.0;
+
+        // Visible +x side body panel (continuous profile)
+        const sideBody = [
+          p(w, yAt(0.02), hBase),
+          p(w, yAt(0.98), hBase),
+          p(w, yAt(0.98), hHood),
+          p(w, yAt(0.80), hBelt),
+          p(w, yAt(0.20), hBelt),
+          p(w, yAt(0.02), hTrunk)
+        ];
+        out += `<polygon points="${poly(sideBody)}" fill="${palette.right}" />`;
+
+        // Visible +y end face (front bumper when dir > 0, rear bumper when dir < 0)
+        const endT = dir > 0 ? 0.98 : 0.02;
+        const endH = dir > 0 ? hHood : hTrunk;
+        const endFace = [
+          p(-w + 1.5, yAt(endT), hBase),
+          p(w - 1.5, yAt(endT), hBase),
+          p(w, yAt(endT), endH),
+          p(-w, yAt(endT), endH)
+        ];
+        out += `<polygon points="${poly(endFace)}" fill="${palette.left}" />`;
+
+        // Headlights (dir > 0) or Taillights (dir < 0) on visible +y bumper
+        const lightColor = dir > 0 ? '#FEF08A' : '#EF4444';
+        const l1 = [p(-w + 2, yAt(endT), 3.6), p(-w + 5.5, yAt(endT), 3.6), p(-w + 5.5, yAt(endT), 5.2), p(-w + 2, yAt(endT), 5.2)];
+        const l2 = [p(w - 5.5, yAt(endT), 3.6), p(w - 2, yAt(endT), 3.6), p(w - 2, yAt(endT), 5.2), p(w - 5.5, yAt(endT), 5.2)];
+        out += `<polygon points="${poly(l1)}" fill="${lightColor}" />`;
+        out += `<polygon points="${poly(l2)}" fill="${lightColor}" />`;
+
+        // Hood & Trunk top surfaces
+        const hoodTop = [
+          p(-w, yAt(0.80), hBelt),
+          p(w, yAt(0.80), hBelt),
+          p(w - 1.2, yAt(0.98), hHood),
+          p(-w + 1.2, yAt(0.98), hHood)
+        ];
+        const trunkTop = [
+          p(-w + 1.2, yAt(0.02), hTrunk),
+          p(w - 1.2, yAt(0.02), hTrunk),
+          p(w, yAt(0.20), hBelt),
+          p(-w, yAt(0.20), hBelt)
+        ];
+        const midDeck = [
+          p(-w, yAt(0.20), hBelt),
+          p(w, yAt(0.20), hBelt),
+          p(w, yAt(0.80), hBelt),
+          p(-w, yAt(0.80), hBelt)
+        ];
+        out += `<polygon points="${poly(midDeck)}" fill="${palette.top}" />`;
+        out += `<polygon points="${poly(hoodTop)}" fill="${palette.top}" />`;
+        out += `<polygon points="${poly(trunkTop)}" fill="${palette.top}" />`;
+
+        // 4. Sculpted Greenhouse / Cabin
+        const cwBot = 10.5;
+        const cwTop = 8.8;
+        const hRoof = 14.2;
+
+        // Cabin +x side pillar frame
+        const cabinSide = [
+          p(cwBot, yAt(0.22), hBelt),
+          p(cwBot, yAt(0.80), hBelt),
+          p(cwTop, yAt(0.65), hRoof),
+          p(cwTop, yAt(0.35), hRoof)
+        ];
+        out += `<polygon points="${poly(cabinSide)}" fill="${palette.right}" />`;
+
+        // Tinted side windows on +x side (with B-pillar)
+        const winRear = [
+          p(cwBot - 0.3, yAt(0.26), hBelt + 0.6),
+          p(cwBot - 0.6, yAt(0.49), hBelt + 0.6),
+          p(cwTop - 0.3, yAt(0.49), hRoof - 0.8),
+          p(cwTop - 0.3, yAt(0.37), hRoof - 0.8)
+        ];
+        const winFront = [
+          p(cwBot - 0.6, yAt(0.53), hBelt + 0.6),
+          p(cwBot - 0.3, yAt(0.76), hBelt + 0.6),
+          p(cwTop - 0.3, yAt(0.63), hRoof - 0.8),
+          p(cwTop - 0.3, yAt(0.53), hRoof - 0.8)
+        ];
+        out += `<polygon points="${poly(winRear)}" fill="#1E293B" opacity="0.82" />`;
+        out += `<polygon points="${poly(winFront)}" fill="#1E293B" opacity="0.82" />`;
+
+        // Front windshield (sloped)
+        const windshield = [
+          p(-cwBot, yAt(0.80), hBelt),
+          p(cwBot, yAt(0.80), hBelt),
+          p(cwTop, yAt(0.65), hRoof),
+          p(-cwTop, yAt(0.65), hRoof)
+        ];
+        // Rear window (sloped)
+        const rearWindow = [
+          p(-cwBot, yAt(0.22), hBelt),
+          p(cwBot, yAt(0.22), hBelt),
+          p(cwTop, yAt(0.35), hRoof),
+          p(-cwTop, yAt(0.35), hRoof)
+        ];
+        // Roof panel
+        const roof = [
+          p(-cwTop, yAt(0.35), hRoof),
+          p(cwTop, yAt(0.35), hRoof),
+          p(cwTop, yAt(0.65), hRoof),
+          p(-cwTop, yAt(0.65), hRoof)
+        ];
+
+        out += `<polygon points="${poly(rearWindow)}" fill="#1E293B" opacity="0.85" />`;
+        out += `<polygon points="${poly(windshield)}" fill="#334155" opacity="0.88" />`;
+        out += `<polygon points="${poly(roof)}" fill="${palette.roof}" />`;
+
+        return out;
+      }
+
+      function renderMap() {
+        const svg = document.getElementById('parking-iso-svg');
+        const slotW = 46;
+        const slotL = 78;
+        const gap = 8;
+        const totalW = 10 * slotW + 9 * gap; // 532
+        const padX = 56;
+        const rowAY = 24;
+        const laneY = rowAY + slotL + 18; // 120
+        const rowBY = laneY + 88; // 208
+        const lotL = rowBY + slotL + 24; // 310
+
+        let html = `
+          <defs>
+            <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.14"/>
+            </filter>
+            <filter id="tile-glow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#22C55E" flood-opacity="0.55"/>
+            </filter>
+            <filter id="tooltip-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.18"/>
+            </filter>
+          </defs>
+        `;
+
+        // Base lot slab (3D extruded asphalt platform)
+        const lx0 = -padX, lx1 = totalW + padX;
+        const ly0 = 0, ly1 = lotL;
+        const slabTop = [iso(lx0, ly0, 0), iso(lx1, ly0, 0), iso(lx1, ly1, 0), iso(lx0, ly1, 0)];
+        const slabLeft = [iso(lx0, ly1, -14), iso(lx1, ly1, -14), iso(lx1, ly1, 0), iso(lx0, ly1, 0)];
+        const slabRight = [iso(lx1, ly0, -14), iso(lx1, ly1, -14), iso(lx1, ly1, 0), iso(lx1, ly0, 0)];
+
+        html += `<g filter="url(#soft-shadow)">`;
+        html += `<polygon points="${poly(slabLeft)}" fill="#334155" />`;
+        html += `<polygon points="${poly(slabRight)}" fill="#1E293B" />`;
+        html += `<polygon points="${poly(slabTop)}" fill="#475569" stroke="#64748B" stroke-width="1.5" />`;
+        html += `</g>`;
+
+        // Driving lane dashed white center line
+        const laneMidY = laneY + 44;
+        const lStart = iso(lx0 + 24, laneMidY, 0.5);
+        const lEnd = iso(lx1 - 24, laneMidY, 0.5);
+        html += `<line x1="${lStart.x}" y1="${lStart.y}" x2="${lEnd.x}" y2="${lEnd.y}" stroke="#F8FAFC" stroke-width="2.5" stroke-dasharray="12 10" opacity="0.85" />`;
+
+        // Entrance arrow (left side of driving lane)
+        const entPos = iso(lx0 + 36, laneMidY + 14, 1);
+        const entText = iso(lx0 + 18, laneMidY - 12, 2);
+        html += `
+          <g>
+            <polygon points="${poly([
+              iso(lx0 + 16, laneMidY + 8, 1),
+              iso(lx0 + 40, laneMidY + 8, 1),
+              iso(lx0 + 40, laneMidY + 2, 1),
+              iso(lx0 + 54, laneMidY + 12, 1),
+              iso(lx0 + 40, laneMidY + 22, 1),
+              iso(lx0 + 40, laneMidY + 16, 1),
+              iso(lx0 + 16, laneMidY + 16, 1)
+            ])}" fill="#F8FAFC" opacity="0.92" />
+            <rect x="${entText.x - 32}" y="${entText.y - 11}" width="64" height="20" rx="10" fill="#0F172A" opacity="0.78" />
+            <text x="${entText.x}" y="${entText.y + 3}" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="600">Entrance</text>
+          </g>
+        `;
+
+        // Exit arrow (right side of driving lane)
+        const exText = iso(lx1 - 20, laneMidY + 28, 2);
+        html += `
+          <g>
+            <polygon points="${poly([
+              iso(lx1 - 54, laneMidY - 16, 1),
+              iso(lx1 - 30, laneMidY - 16, 1),
+              iso(lx1 - 30, laneMidY - 22, 1),
+              iso(lx1 - 16, laneMidY - 12, 1),
+              iso(lx1 - 30, laneMidY - 2, 1),
+              iso(lx1 - 30, laneMidY - 8, 1),
+              iso(lx1 - 54, laneMidY - 8, 1)
+            ])}" fill="#F8FAFC" opacity="0.92" />
+            <rect x="${exText.x - 24}" y="${exText.y - 11}" width="48" height="20" rx="10" fill="#0F172A" opacity="0.78" />
+            <text x="${exText.x}" y="${exText.y + 3}" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="600">Exit</text>
+          </g>
+        `;
+
+        // Zone labels
+        const zAPos = iso(-28, rowAY + slotL / 2, 2);
+        const zBPos = iso(-28, rowBY + slotL / 2, 2);
+        html += `<text x="${zAPos.x}" y="${zAPos.y}" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12" font-weight="700">ZONE A</text>`;
+        html += `<text x="${zBPos.x}" y="${zBPos.y}" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="12" font-weight="700">ZONE B</text>`;
+
+        // Render slots
+        let tooltipMarkup = '';
+        slots.forEach(slot => {
+          const sx = slot.idx * (slotW + gap);
+          const sy = slot.zone === 'A' ? rowAY : rowBY;
+          const isRaised = slot.id === selectedSlotId && slot.status === 'free';
+          const zLift = isRaised ? 5 : 0;
+
+          // White parking bay outline
+          const outlinePts = [
+            iso(sx - 2, sy - 2, 0.5),
+            iso(sx + slotW + 2, sy - 2, 0.5),
+            iso(sx + slotW + 2, sy + slotL + 2, 0.5),
+            iso(sx - 2, sy + slotL + 2, 0.5)
+          ];
+          html += `<polygon points="${poly(outlinePts)}" fill="none" stroke="#F8FAFC" stroke-width="1.5" opacity="0.65" />`;
+
+          // Slot tile colors
+          let fill = '#DCFCE7';
+          let stroke = '#22C55E';
+          let filterAttr = 'filter="url(#tile-glow)"';
+          if (slot.status === 'occupied') {
+            fill = '#FEE2E2';
+            stroke = '#EF4444';
+            filterAttr = '';
+          } else if (slot.status === 'yours') {
+            fill = '#DBEAFE';
+            stroke = '#2563EB';
+            filterAttr = '';
+          } else if (slot.status === 'disabled') {
+            fill = '#E2E8F0';
+            stroke = '#94A3B8';
+            filterAttr = '';
+          }
+
+          const tilePts = [
+            iso(sx + 2, sy + 2, 1 + zLift),
+            iso(sx + slotW - 2, sy + 2, 1 + zLift),
+            iso(sx + slotW - 2, sy + slotL - 2, 1 + zLift),
+            iso(sx + 2, sy + slotL - 2, 1 + zLift)
+          ];
+
+          html += `<g class="iso-slot ${isRaised ? 'is-raised' : ''}" data-slot-id="${slot.id}">`;
+          if (isRaised) {
+            const shadowPts = [
+              iso(sx + 2, sy + 2, 0.8),
+              iso(sx + slotW - 2, sy + 2, 0.8),
+              iso(sx + slotW - 2, sy + slotL - 2, 0.8),
+              iso(sx + 2, sy + slotL - 2, 0.8)
+            ];
+            html += `<polygon points="${poly(shadowPts)}" fill="rgba(15,23,42,0.28)" />`;
+          }
+          html += `<polygon points="${poly(tilePts)}" fill="${fill}" stroke="${stroke}" stroke-width="${isRaised ? '2.5' : '1.75'}" ${filterAttr} />`;
+
+          // Car if occupied or yours
+          const cx = sx + slotW / 2;
+          const cy = sy + slotL / 2;
+          if (slot.status === 'occupied' || slot.status === 'yours') {
+            html += drawCar(cx, cy, slot.car, slot.zone === 'A' ? 1 : -1);
+          }
+
+          // Floating slot code label
+          const labelAnchor = iso(cx, slot.zone === 'A' ? sy - 8 : sy + slotL + 10, 12 + zLift);
+          const pillBg = slot.status === 'yours' ? '#2563EB' : (slot.status === 'free' ? '#15803D' : (slot.status === 'disabled' ? '#64748B' : '#FFFFFF'));
+          const pillText = slot.status === 'occupied' ? '#991B1B' : '#FFFFFF';
+          const pillBorder = slot.status === 'occupied' ? '#FCA5A5' : pillBg;
+
+          html += `
+            <g>
+              <rect x="${labelAnchor.x - 19}" y="${labelAnchor.y - 9}" width="38" height="17" rx="8.5" fill="${pillBg}" stroke="${pillBorder}" stroke-width="1" />
+              <text x="${labelAnchor.x}" y="${labelAnchor.y + 3}" text-anchor="middle" fill="${pillText}" font-family="Inter, sans-serif" font-size="10" font-weight="700">${slot.id}</text>
+            </g>
+          `;
+
+          // "Your slot" tag
+          if (slot.status === 'yours') {
+            const tagPos = iso(cx, cy, 26);
+            html += `
+              <g filter="url(#tooltip-shadow)">
+                <rect x="${tagPos.x - 30}" y="${tagPos.y - 11}" width="60" height="20" rx="10" fill="#2563EB" />
+                <text x="${tagPos.x}" y="${tagPos.y + 2.5}" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="700">Your slot</text>
+              </g>
+            `;
+          }
+
+          // Hover tooltip on selected free slot (default A-03)
+          if (isRaised) {
+            const tipPos = iso(cx, cy, 34);
+            tooltipMarkup = `
+              <g filter="url(#tooltip-shadow)" pointer-events="none">
+                <rect x="${tipPos.x - 68}" y="${tipPos.y - 15}" width="136" height="26" rx="8" fill="#0F172A" />
+                <polygon points="${tipPos.x - 5},${tipPos.y + 11} ${tipPos.x + 5},${tipPos.y + 11} ${tipPos.x},${tipPos.y + 17}" fill="#0F172A" />
+                <text x="${tipPos.x}" y="${tipPos.y + 2}" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11" font-weight="600">${slot.id} · Click to reserve</text>
+              </g>
+            `;
+          }
+
+          html += `</g>`;
+        });
+
+        html += tooltipMarkup;
+        svg.innerHTML = html;
+
+        // Attach click handlers
+        svg.querySelectorAll('.iso-slot').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.getAttribute('data-slot-id');
+            const target = slots.find(s => s.id === id);
+            if (!target) return;
+            selectedSlotId = id;
+            updateSidebar(target);
+            renderMap();
+            renderGrid();
+          });
+        });
+      }
+
+      function renderGrid() {
+        const zoneAEl = document.getElementById('grid-zone-a');
+        const zoneBEl = document.getElementById('grid-zone-b');
+        const renderCard = (s) => {
+          const isSel = s.id === selectedSlotId;
+          let cls = 'bg-light-available-container text-light-on-available-container border-light-available';
+          let label = 'Available';
+          if (s.status === 'occupied') { cls = 'bg-light-error-container text-light-on-error-container border-light-error'; label = 'Occupied'; }
+          else if (s.status === 'yours') { cls = 'bg-light-primary-container text-light-on-primary-container border-light-primary'; label = 'Your slot'; }
+          else if (s.status === 'disabled') { cls = 'bg-light-surface-container text-light-on-surface-variant border-light-outline-variant'; label = 'Disabled'; }
+          return `<button type="button" data-slot-id="${s.id}" class="grid-slot rounded border p-gutter-md flex flex-col items-start gap-gutter-xs ${cls} ${isSel ? 'ring-2 ring-light-primary' : ''}">
+            <span class="font-headline text-title-md tabular-nums">${s.id}</span>
+            <span class="font-label text-label-sm">${label}</span>
+          </button>`;
+        };
+        zoneAEl.innerHTML = slots.filter(s => s.zone === 'A').map(renderCard).join('');
+        zoneBEl.innerHTML = slots.filter(s => s.zone === 'B').map(renderCard).join('');
+        document.querySelectorAll('.grid-slot').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = slots.find(s => s.id === btn.getAttribute('data-slot-id'));
+            if (!target) return;
+            selectedSlotId = target.id;
+            updateSidebar(target);
+            renderMap();
+            renderGrid();
+          });
+        });
+      }
+
+      function updateSidebar(slot) {
+        const freeCount = slots.filter(s => s.status === 'free').length;
+        const disabledCount = slots.filter(s => s.status === 'disabled').length;
+        const occCount = slots.length - freeCount - disabledCount;
+        const pct = Math.round((occCount / slots.length) * 100);
+
+        document.getElementById('counter-free').textContent = `${freeCount} Free`;
+        document.getElementById('counter-occupied').textContent = `${occCount} Occupied`;
+        document.getElementById('counter-disabled').textContent = `${disabledCount} Disabled`;
+        document.getElementById('counter-total').textContent = `${slots.length} Total`;
+        document.getElementById('occupancy-bar').style.width = `${pct}%`;
+        document.getElementById('occupancy-label').textContent = `${pct}% occupied · ${disabledCount} disabled`;
+
+        const titleEl = document.getElementById('selected-slot-title');
+        const badgeEl = document.getElementById('selected-slot-badge');
+        const descEl = document.getElementById('selected-slot-desc');
+        const reserveBtn = document.getElementById('reserve-btn');
+
+        if (slot.status === 'free') {
+          titleEl.textContent = `Slot ${slot.id} · Available`;
+          badgeEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-available-container text-light-on-available-container font-label text-label-sm';
+          badgeEl.firstElementChild.textContent = 'Available';
+          descEl.textContent = `Zone ${slot.zone} · Ready for immediate reservation.`;
+          reserveBtn.disabled = false;
+          reserveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else if (slot.status === 'yours') {
+          titleEl.textContent = `Slot ${slot.id} · Your slot`;
+          badgeEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm';
+          badgeEl.firstElementChild.textContent = 'Your slot';
+          descEl.textContent = `Zone ${slot.zone} · Currently reserved by you.`;
+          reserveBtn.disabled = true;
+          reserveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else if (slot.status === 'disabled') {
+          titleEl.textContent = `Slot ${slot.id} · Disabled`;
+          badgeEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm';
+          badgeEl.firstElementChild.textContent = 'Disabled';
+          descEl.textContent = `Zone ${slot.zone} · Closed by operator for maintenance.`;
+          reserveBtn.disabled = true;
+          reserveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          titleEl.textContent = `Slot ${slot.id} · Occupied`;
+          badgeEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+          badgeEl.firstElementChild.textContent = 'Occupied';
+          descEl.textContent = `Zone ${slot.zone} · Currently occupied by another vehicle.`;
+          reserveBtn.disabled = true;
+          reserveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      }
+
+      document.getElementById('reserve-btn').addEventListener('click', () => {
+        const target = slots.find(s => s.id === selectedSlotId);
+        if (!target || target.status !== 'free') return;
+        const prevYours = slots.find(s => s.status === 'yours');
+        if (prevYours) {
+          prevYours.status = 'free';
+          delete prevYours.car;
+        }
+        target.status = 'yours';
+        target.car = userCarPalette;
+        const plate = document.getElementById('plate-input').value.trim();
+        document.getElementById('my-res-slot').textContent = `Slot ${target.id}`;
+        document.getElementById('my-res-plate').textContent = plate ? `Plate: ${plate}` : 'Plate: Not specified';
+        updateSidebar(target);
+        renderMap();
+        renderGrid();
+      });
+
+      document.getElementById('release-btn').addEventListener('click', () => {
+        const prevYours = slots.find(s => s.status === 'yours');
+        if (!prevYours) return;
+        prevYours.status = 'free';
+        delete prevYours.car;
+        document.getElementById('my-res-slot').textContent = 'No active slot';
+        document.getElementById('my-res-time').textContent = 'Select any green slot to reserve';
+        document.getElementById('my-res-plate').textContent = '';
+        updateSidebar(slots.find(s => s.id === selectedSlotId));
+        renderMap();
+        renderGrid();
+      });
+
+      const isoVp = document.getElementById('iso-viewport');
+      const gridVp = document.getElementById('grid-viewport');
+      const btnIso = document.getElementById('view-iso-btn');
+      const btnGrid = document.getElementById('view-grid-btn');
+      btnIso.addEventListener('click', () => {
+        isoVp.hidden = false;
+        gridVp.hidden = true;
+        btnIso.className = 'px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+        btnGrid.className = 'px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm';
+      });
+      btnGrid.addEventListener('click', () => {
+        isoVp.hidden = true;
+        gridVp.hidden = false;
+        btnGrid.className = 'px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+        btnIso.className = 'px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm';
+      });
+
+      const svgEl = document.getElementById('parking-iso-svg');
+      document.getElementById('zoom-in-btn').addEventListener('click', () => {
+        zoomScale = Math.min(1.4, zoomScale + 0.15);
+        svgEl.style.transform = `scale(${zoomScale})`;
+      });
+      document.getElementById('zoom-out-btn').addEventListener('click', () => {
+        zoomScale = Math.max(0.85, zoomScale - 0.15);
+        svgEl.style.transform = `scale(${zoomScale})`;
+      });
+      document.getElementById('zoom-reset-btn').addEventListener('click', () => {
+        zoomScale = 1;
+        svgEl.style.transform = 'scale(1)';
+      });
+
+      renderMap();
+      renderGrid();
+    })();
+  </script>
+
+
+</body></html>

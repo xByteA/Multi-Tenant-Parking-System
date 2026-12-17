@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garage Details &amp; Editor — SmartPark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E40AF',
+        'light-available': '#15803D',
+        'light-on-available': '#FFFFFF',
+        'light-available-container': '#DCFCE7',
+        'light-on-available-container': '#166534',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Unified Enterprise SaaS Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">local_parking</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">SmartPark</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cairo Central Parking</span>
+          </div>
+        </div>
+        <nav class="flex items-center gap-gutter-md" aria-label="Primary navigation">
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Dashboard</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Live Map</a>
+          <a href="#" class="font-label text-label-md text-light-primary border-b-2 border-light-primary py-gutter-xs" data-design-text-token="label-md">Garages</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Pricing</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Operations</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Analytics</a>
+          <a href="#" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs" data-design-text-token="label-md">Settings</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">EN</span>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">AR</div>
+          <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Alex Rivera</span>
+        </div>
+        <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Log out</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <!-- Mode Switcher: Garage Details / Add New Garage / Edit & Settings -->
+      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Level 1 · North Lot</h1>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-available-container text-light-on-available-container font-label text-label-sm">Active</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">14 Tahrir St, Downtown Cairo · Coordinates: 30.0444° N, 31.2357° E</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs rounded bg-light-surface-container-low p-gutter-xs">
+          <button id="tab-details" type="button" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm">Garage Details</button>
+          <button id="tab-edit" type="button" class="px-gutter-md py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md">Edit &amp; Settings</button>
+          <button id="tab-create" type="button" class="px-gutter-md py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md">+ New Garage</button>
+        </div>
+      </section>
+
+      <!-- Panel 1: Garage Details -->
+      <section id="panel-details" class="grid grid-cols-[2fr_1fr] gap-gutter-lg items-start">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Parking Capacity</span>
+              <span class="font-headline text-headline-md text-light-on-surface tabular-nums">20 Slots</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">2 Zones (A &amp; B)</span>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Live Occupancy</span>
+              <span class="font-headline text-headline-md text-light-on-surface tabular-nums">11 / 20 Occupied</span>
+              <span class="font-body text-body-sm text-light-on-available-container">8 Free · 1 Maintenance</span>
+            </article>
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Operating Hours</span>
+              <span class="font-headline text-headline-md text-light-on-surface tabular-nums">24 / 7 Open</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Max stay: 120 min</span>
+            </article>
+          </div>
+
+          <!-- Configuration Modules -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Garage Configuration Modules</h2>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="rounded border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface">Geographic Location</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">30.044400, 31.235700 · Cairo</p>
+                </div>
+                <button type="button" class="self-start px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low">Change Pin on Map</button>
+              </div>
+              <div class="rounded border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface">Parking Layout</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Custom 2D Layout · 2 Rows, 1 Entrance, 1 Exit</p>
+                </div>
+                <button type="button" class="self-start px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low">Open Layout Builder</button>
+              </div>
+              <div class="rounded border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface">Pricing Strategy</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Custom Hourly · EGP 30 first hr, EGP 20/hr after</p>
+                </div>
+                <button type="button" class="self-start px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low">Edit Pricing Rules</button>
+              </div>
+              <div class="rounded border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface">Overstay &amp; Penalties</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">15 min grace · EGP 50/hr late exit penalty</p>
+                </div>
+                <button type="button" class="self-start px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-surface-container-low">Configure Penalties</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right: Mini Location Preview & Quick Actions -->
+        <aside class="flex flex-col gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface">Map Coordinates</h2>
+            <div class="rounded bg-light-surface-container-low border border-light-outline-variant h-44 flex flex-col items-center justify-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-headline-lg text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span>
+              <span class="font-label text-label-md text-light-on-surface tabular-nums">30.0444° N, 31.2357° E</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">14 Tahrir St, Cairo</span>
+            </div>
+            <button type="button" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">View on Main Interactive Map</button>
+          </article>
+        </aside>
+      </section>
+
+      <!-- Panel 2: Edit Garage & Settings -->
+      <section id="panel-edit" hidden class="max-w-3xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Edit Garage &amp; Operating Settings</h2>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Garage Name</label>
+            <input type="text" value="Level 1 · North Lot" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Status</label>
+            <select class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+              <option>Active (Open for reservations)</option>
+              <option>Closed (Maintenance)</option>
+            </select>
+          </div>
+          <div class="col-span-2 flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Description</label>
+            <textarea rows="2" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">Covered multi-bay ground lot adjacent to Tahrir Square main entrance with automated gate access.</textarea>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Street Address</label>
+            <input type="text" value="14 Tahrir St, Downtown Cairo" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Operating Hours</label>
+            <input type="text" value="24/7 (Mon–Sun)" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm pt-gutter-sm">
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Save Changes</button>
+        </div>
+      </section>
+
+      <!-- Panel 3: Create New Garage (5-Step Lifecycle Stepper) -->
+      <section id="panel-create" hidden class="max-w-3xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Create New Garage</h2>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Step 1 of 5</span>
+        </div>
+        <div class="grid grid-cols-5 gap-gutter-xs">
+          <div class="rounded bg-light-primary text-light-on-primary px-gutter-sm py-gutter-xs font-label text-label-sm text-center">1. Details</div>
+          <div class="rounded bg-light-surface-container-low text-light-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-center">2. Location</div>
+          <div class="rounded bg-light-surface-container-low text-light-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-center">3. Layout</div>
+          <div class="rounded bg-light-surface-container-low text-light-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-center">4. Pricing</div>
+          <div class="rounded bg-light-surface-container-low text-light-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-center">5. Publish</div>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Garage Name</label>
+            <input type="text" placeholder="e.g. Maadi Riverfront Garage" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">City / District</label>
+            <input type="text" placeholder="e.g. Maadi, Cairo" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+          </div>
+          <div class="col-span-2 flex flex-col gap-gutter-xs">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Description</label>
+            <input type="text" placeholder="Brief summary of access, height clearance, and amenities" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-sm">
+          <span class="font-body text-body-sm text-light-on-surface-variant">Each garage keeps independent location, layout, and pricing rules.</span>
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md">Continue to Location Picker →</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = {
+        details: document.getElementById('tab-details'),
+        edit: document.getElementById('tab-edit'),
+        create: document.getElementById('tab-create')
+      };
+      const panels = {
+        details: document.getElementById('panel-details'),
+        edit: document.getElementById('panel-edit'),
+        create: document.getElementById('panel-create')
+      };
+      Object.keys(tabs).forEach(key => {
+        tabs[key].addEventListener('click', () => {
+          Object.keys(panels).forEach(k => {
+            panels[k].hidden = k !== key;
+            tabs[k].className = k === key
+              ? 'px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm'
+              : 'px-gutter-md py-gutter-xs rounded text-light-on-surface-variant font-label text-label-md';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

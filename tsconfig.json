@@ -5,6 +5,11 @@
     { "path": "libs/config" },
     { "path": "libs/logger" },
     { "path": "libs/grpc-kit" },
-    { "path": "services/identity" }
+    { "path": "services/identity" },
+    { "path": "services/operator" },
+    { "path": "services/parking" },
+    { "path": "services/reservation" },
+    { "path": "services/gateway" },
+    { "path": "frontend" }
   ]
 }

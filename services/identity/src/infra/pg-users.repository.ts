@@ -38,7 +38,7 @@ export class PgUsersRepository implements UsersRepository {
       const result = await this.pool.query<UserRow>(query, [
         input.fullName,
         input.email.trim().toLowerCase(),
-        input.phone,
+        input.phone === "" ? null : input.phone,
         passwordHash,
       ]);
       return mapUser(result.rows[0]);

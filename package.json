@@ -11,7 +11,9 @@
   "scripts": {
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
-    "build": "npm run proto:generate && tsc --build tsconfig.json",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "migrate:all": "node scripts/migrate-all.cjs",
+    "build": "npm run proto:generate && tsc --build tsconfig.json && npm --workspace @parking/frontend run build",
     "proto:lint": "buf lint proto",
     "proto:generate": "buf generate --template proto/buf.gen.yaml proto",
     "proto:breaking": "buf breaking proto",
